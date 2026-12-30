@@ -42,6 +42,13 @@ void Solver<LD, RK_method, step_controller>::set_parameters(const parameters<LD>
 
 template<class LD, class RK_method, step_controllers step_controller> 
 void Solver<LD, RK_method, step_controller>::reset(const std::vector<LD>& init_cond, LD tmax, const parameters<LD>& opt){
+    if(N_eqs!=init_cond.size()){
+        throw std::logic_error(
+                "Size mismatch: number of equation used = " + std::to_string(N_eqs) +
+                ", the new initial conditions have size = " + std::to_string(init_cond.size())
+            );
+    }
+
     k.assign(N_eqs,std::vector<LD>(RK_method::s,0));
     ak.assign(N_eqs,0);
     gk.assign(N_eqs,0);
@@ -62,13 +69,6 @@ void Solver<LD, RK_method, step_controller>::reset(const std::vector<LD>& init_c
     ynext_star.assign(N_eqs,0);
     solution.assign(N_eqs,std::vector<LD>(0,0));
     error.assign(N_eqs,std::vector<LD>(0,0));
-
-    if(N_eqs!=init_cond.size()){
-        throw std::logic_error(
-                "Size mismatch: number of equation used = " + std::to_string(N_eqs) +
-                ", the new initial conditions have size = " + std::to_string(init_cond.size())
-            );
-    }
 
     this->tmax=tmax;
     set_parameters(opt);
